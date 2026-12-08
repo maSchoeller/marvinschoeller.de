@@ -10,18 +10,20 @@
     return;
   }
 
+  root.classList.add('anim');
+
   /* Diagramme: spielen einmal ab, sobald sie im Bild sind */
   const io = new IntersectionObserver((es) => {
     es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
-  }, { threshold: 0.5 });
+  }, { threshold: 0.3 });
   figs.forEach((f) => io.observe(f));
 
   /* Wiederholen, wenn jemand die Zeile berührt */
-  let last = 0;
   document.querySelectorAll('.row').forEach((row) => {
     const fig = row.querySelector('.fig');
-    const again = () => {
-      if (!fig.classList.contains('in') || performance.now() - last < 3000) return;
+    let last = 0;
+    const again = (e) => {
+      if (e.pointerType !== 'mouse' || !fig.classList.contains('in') || performance.now() - last < 3000) return;
       last = performance.now();
       fig.classList.remove('in');
       void fig.getBoundingClientRect();
@@ -56,13 +58,14 @@
     });
     set(tl, 0.55 * (1 - band(k, 0.45, 0.85)));
     set(chain, band(k, 0.8, 1));
+    nodes.forEach((n, i) => { if (i > 4) n.style.opacity = 1 - band(k, 0.55, 0.9); });
     svg.querySelectorAll('.guide').forEach((g) => { g.style.opacity = band(k, 0.9, 1); });
   };
   let raf = 0, running = false;
   const play = () => {
     if (running) return;
     running = true; hero.classList.remove('is-done');
-    const t0 = performance.now(), dur = 4800;
+    const t0 = performance.now(), dur = 3200;
     const step = (t) => {
       const k = Math.min(1, (t - t0) / dur);
       draw(k);
